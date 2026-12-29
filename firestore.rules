@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // Experts sign in with a verified email address (any domain).
+    function isExpert() {
+      return signedIn()
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.auth.token.email_verified == true;
+    }
+
+    match /sessions/{code} {
+      function isTech() { return signedIn() && resource.data.techUid == request.auth.uid; }
+      function isCustomer() { return signedIn() && resource.data.get('customerUid', '') == request.auth.uid; }
+
+      // The expert opens a session and sends the link.
+      allow create: if isExpert()
+        && request.resource.data.techUid == request.auth.uid
+        && request.resource.data.status == 'open';
+
+      // Anyone with the code may look at an open session (to join it).
+      allow read: if isTech() || isCustomer()
+        || (signedIn() && resource.data.status == 'open');
+
+      allow update: if isTech() || isCustomer()
+        // A customer (anonymous) claims an open session for themselves.
+        || (signedIn()
+            && resource.data.status == 'open'
+            && request.resource.data.customerUid == request.auth.uid
+            && request.resource.data.status == 'waiting'
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['customerUid', 'customerName', 'customerLang', 'status', 'joinedAt']));
+
+      allow delete: if isTech();
+
+      // Connection details exchanged while the call starts.
+      match /{sub}/{docId} {
+        function session() { return get(/databases/$(database)/documents/sessions/$(code)).data; }
+        allow read, write: if signedIn()
+          && (session().techUid == request.auth.uid
+              || session().get('customerUid', '') == request.auth.uid);
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+name: helplivoo
+description: HelpLivoo - live remote visual support for field service.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Live video + data channel (open source, free, peer-to-peer)
+  flutter_webrtc: ^0.12.12
+  # Free tier: connects the two phones (signaling), session codes, expert login
+  firebase_core: ^3.13.0
+  cloud_firestore: ^5.6.0
+  firebase_auth: ^5.5.0
+  # Free, on-device translation (works offline after first model download)
+  google_mlkit_translation: ^0.13.0
+  # Compresses freeze-frame snapshots before sending them
+  image: ^4.5.0
+  shared_preferences: ^2.5.0
+  # Opens text message, WhatsApp and email to send the invite link
+  url_launcher: ^6.3.0
+  share_plus: ^11.0.0
+  # QR code on the invite screen
+  qr_flutter: ^4.1.0
+  # Clears the expert's marks when the customer moves the camera
+  sensors_plus: ^6.1.1
+  # Online translation (web page, and while the phone's pack downloads)
+  http: ^1.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.3
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo.png
+    - assets/logo_white.png
+    - assets/mark.png
+
+# Run `dart run flutter_launcher_icons` to generate the app icons
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon.png"
+  remove_alpha_ios: true
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icon_foreground.png"
+  web:
+    generate: true
+    image_path: "assets/icon.png"
+    background_color: "#FFFFFF"
+    theme_color: "#1B2F5E"
